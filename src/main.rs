@@ -1,36 +1,11 @@
 /*
  *
-kestrel init
-kestrel post add "text"
-kestrel post list
-kestrel post search "text" (grep/rg also work)
-kestrel post show <id> (overlap w search)
-kestrel post rm <id>
-
-kestrel link add "title" "url"
-kestrel link list
-kestrel link search "text"
-kestrel link rm <id>
-
 also edit for:
 --about -a
 --title -t (site title)
 -- post -p id, same for links
 
-custom pages? drop them in pages/ as .md
 rss feed
-
-content/
-    posts.json
-    links.json
-    contact.json
-themes/
-    base16-theme-0.json
-    ...
-    base16-theme-n.json
-config.json -> title, about, theme
-build/
-    html, css, js
 */
 
 mod commands;
