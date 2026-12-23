@@ -3,14 +3,19 @@
 kestrel init
 kestrel post add "text"
 kestrel post list
-kestrel post search "text"
-kestrel post show <id>
+kestrel post search "text" (grep/rg also work)
+kestrel post show <id> (overlap w search)
 kestrel post rm <id>
 
 kestrel link add "title" "url"
 kestrel link list
 kestrel link search "text"
 kestrel link rm <id>
+
+also edit for:
+--about -a
+--title -t (site title)
+-- post -p id, same for links
 
 content/
     posts.json
@@ -112,7 +117,7 @@ fn init() -> std::io::Result<()> {
     let mut theme = String::new();
     io::stdin().read_line(&mut theme).expect("Failed to read line");
 
-    let cfg = Config { title: title, about: about, theme: theme };
+    let cfg = Config { title: title.trim().to_string(), about: about.trim().to_string(), theme: theme.trim().to_string() };
     let text = serde_json::to_string_pretty(&cfg).expect("gg");
     fs::create_dir_all("content/")?;
     std::fs::write("config.json", text)?;
