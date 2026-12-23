@@ -12,25 +12,6 @@ kestrel link list
 kestrel link search "text"
 kestrel link rm <id>
 
-fn run_post(command: PostCommand) -> Result<()> {
-    match command {
-        PostCommand::Add { text } => add_post(text),
-        PostCommand::List => list_posts(),
-        PostCommand::Search { query } => search_posts(&query),
-        PostCommand::Show { id } => show_post(id),
-        PostCommand::Rm { id } => remove_post(id),
-    }
-}
-
-fn remove_post(id: u32) -> Result<()> {
-    let mut posts = load_posts()?;
-    let index = find_post(&posts, id)?;
-    let post = posts.items.remove(index);
-    save_posts(&posts)?;
-    println!("deleted post {id}: {}", preview(&post.text));
-    Ok(())
-}
-
 content/
     posts.json
     links.json
@@ -44,26 +25,13 @@ build/
     html, css, js
 */
 
-use clap::{Parser};
+mod commands;
+
+use clap::Parser;
+use commands::{AddArgs, Args, Command, ListArgs, RmArgs};
 use std::io::{self, Write};
 use std::fs;
 use std::path::Path;
-
-#[derive(Parser, Debug)]
-#[command(version, about, long_about = None)]
-struct Args {
-    /// Initialise new Kestrel site
-    #[arg(short, long)]
-    init: bool,
-
-    /// Add a post to your feed
-    #[arg(short, long)]
-    post: Option<String>,
-    
-    /// List all posts on your feed
-    #[arg(short, long)]
-    list: bool,
-}
 
 #[derive(serde::Serialize)]
 struct Config {
@@ -79,14 +47,51 @@ struct Post {
     text: String,
 }
 
+#[derive(serde::Serialize, serde::Deserialize, Debug)]
+struct Link {
+    id: u32,
+    title: String,
+    url: String,
+}
+
 fn main() {
     let args = Args::parse();
     
-    match args {
-        Args { init: true, .. } => init().expect("Failed to initialise Kestrel project"),
-        Args { post: Some(text), .. } => post(text).expect("Failed to create post"),
-        Args { list: true, .. } => list_posts().expect("Failed to list posts"),
-        _ => eprintln!("put in a command bruh")
+    match args.command {
+        Some(Command::Init) => init().expect("Failed to initialise Kestrel project"),
+        Some(Command::Add(args)) => run_add(args),
+        Some(Command::List(args)) => run_list(args),
+        Some(Command::Rm(args)) => run_rm(args),
+        None => eprintln!("put in a command bruh")
+    }
+}
+
+fn run_add(args: AddArgs) {
+    // maybe add a check to see if Kestrel has been initialised
+    // erroring out if not with a msg to run init first
+    // can check dirs, config file, etc
+    if let Some(text) = args.post {
+        add_post(text).expect("Failed to create post");
+    } else if let Some(link) = args.link {
+        // clap guarantees exactly two values
+        let [title, url] = link.try_into().unwrap();
+        add_link(title, url).expect("Failed to add link");
+    }
+}
+
+fn run_list(args: ListArgs) {
+    if args.posts {
+        list_posts().expect("Failed to list posts");
+    } else if args.links {
+        list_links().expect("Failed to list links");
+    }
+}
+
+fn run_rm(args: RmArgs) {
+    if let Some(id) = args.post {
+        remove_post(id).expect("Failed to remove post");
+    } else if let Some(id) = args.link {
+        remove_link(id).expect("Failed to remove link");
     }
 }
 
@@ -119,7 +124,7 @@ fn init() -> std::io::Result<()> {
  * ######## POST HELPERS #########
  * */
 
-fn post(text: String) -> std::io::Result<()> {
+fn add_post(text: String) -> std::io::Result<()> {
     let mut posts = load_posts()?;
     let id = match posts.last() {
         Some(post) => post.id + 1,
@@ -128,6 +133,27 @@ fn post(text: String) -> std::io::Result<()> {
     let time = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string();
 
     posts.push(Post { id, time, text });
+    save_posts(&posts)
+}
+
+fn list_posts() -> std::io::Result<()> {
+    let posts = load_posts().expect("Unable to load posts");
+    for post in posts {
+        println!("#{} | {}", post.id, post.time);
+        println!("{}", post.text);
+        println!("");
+    }
+
+    Ok(())
+}
+
+fn remove_post(id: u32) -> std::io::Result<()> {
+    let mut posts = load_posts().expect("Unable to load posts");
+    for i in 0..posts.len() {
+        if posts[i].id == id {
+            posts.remove(i);
+        }
+    }
     save_posts(&posts)
 }
 
@@ -149,13 +175,56 @@ fn save_posts(posts: &[Post]) -> std::io::Result<()> {
     Ok(())
 }
 
-fn list_posts() -> std::io::Result<()> {
-    let posts = load_posts().expect("Unable to load posts");
-    for post in posts {
-        println!("#{} | {}", post.id, post.time);
-        println!("{}", post.text);
+/*
+ * ######## LINK HELPERS #########
+ * */
+
+fn add_link(title: String, url: String) -> std::io::Result<()> {
+    let mut links = load_links()?;
+    let id = match links.last() {
+        Some(link) => link.id + 1,
+        None => 0,
+    };
+
+    links.push(Link { id, title , url });
+    save_links(&links)
+}
+
+fn list_links() -> std::io::Result<()> {
+    let links = load_links().expect("Unable to load links");
+    for link in links {
+        println!("#{} | {}", link.id, link.title);
+        println!("{}", link.url);
         println!("");
     }
 
     Ok(())
+}
+
+fn load_links() -> std::io::Result<Vec<Link>> {
+    if !Path::new("content/links.json").exists() {
+        return Ok(Vec::new());
+    }
+
+    let text = fs::read_to_string("content/links.json")?;
+    let links = serde_json::from_str(&text)?;
+
+    Ok(links)
+}
+
+fn save_links(links: &[Link]) -> std::io::Result<()> {
+    let text = serde_json::to_string_pretty(links)?;
+    fs::write("content/links.json", text)?;
+
+    Ok(())
+}
+
+fn remove_link(id: u32) -> std::io::Result<()> {
+    let mut links = load_links().expect("Unable to load links");
+    for i in 0..links.len() {
+        if links[i].id == id {
+            links.remove(i);
+        }
+    }
+    save_links(&links)
 }
