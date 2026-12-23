@@ -8,7 +8,7 @@ Examples:
   kestrel edit -n about
   kestrel list -p
   kestrel rm -p 3
-  kestrel build";
+  kestrel generate";
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None, after_help = EXAMPLES)]
@@ -34,8 +34,8 @@ pub enum Command {
     /// Edit a note in $EDITOR
     Edit(EditArgs),
 
-    /// Build the site into build/
-    Build,
+    /// Generate the site into build/
+    Generate,
 }
 
 #[derive(clap::Args, Debug)]
