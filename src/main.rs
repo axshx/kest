@@ -15,6 +15,7 @@ mod links;
 mod notes;
 mod posts;
 mod publish;
+mod site;
 
 use clap::Parser;
 use commands::{AddArgs, Args, Command, EditArgs, ListArgs, RmArgs};
@@ -24,10 +25,15 @@ use links::{add_link, list_links, remove_link};
 use notes::{edit_note, list_notes, remove_note};
 use posts::{add_post, list_posts, remove_post};
 use publish::publish;
+use site::enter_site;
 
 fn main() {
     let args = Args::parse();
-    
+
+    if !matches!(args.command, Command::Init) {
+        enter_site();
+    }
+
     match args.command {
         Command::Init => init().expect("Failed to initialise Kest project"),
         Command::Add(args) => run_add(args),

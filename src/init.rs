@@ -1,3 +1,4 @@
+use crate::site::save_site;
 use include_dir::{Dir, include_dir};
 use std::io::{self, Write};
 use std::fs;
@@ -62,5 +63,5 @@ pub fn init() -> std::io::Result<()> {
 
     Command::new("git").args(["init", "-b", "main"]).status()?;
 
-    Ok(())
+    save_site()
 }
