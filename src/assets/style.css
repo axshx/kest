@@ -103,12 +103,21 @@ nav a,
 article {
   display: grid;
   gap: 0.5rem;
-  padding: 1.125rem 1.25rem;
-  background: var(--card);
-  border-radius: 0.5rem;
+}
+
+article {
+  padding-bottom: 0.5rem;
+}
+
+article + article {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--base02);
 }
 
 nav a {
+  padding: 1.125rem 1.25rem;
+  background: var(--card);
+  border-radius: 0.5rem;
   color: inherit;
   text-decoration: none;
 }
@@ -151,8 +160,8 @@ article:first-of-type::after {
   color: color-mix(in srgb, var(--base0B) 70%, var(--base05));
 }
 
-article:target {
-  outline: 2px solid var(--base0D);
+article:target > a {
+  color: var(--base0D);
 }
 
 :focus-visible {
