@@ -32,7 +32,7 @@ pub fn init() -> std::io::Result<()> {
     let mut theme = String::new();
     io::stdin().read_line(&mut theme).expect("Failed to read line");
 
-    println!("Add a compose.yaml to serve the site with docker? [y/N]");
+    println!("Add a docker-compose.yml to serve the site with docker? [y/N]");
     io::stdout().flush().unwrap();
     let mut compose = String::new();
     io::stdin().read_line(&mut compose).expect("Failed to read line");
@@ -57,8 +57,8 @@ pub fn init() -> std::io::Result<()> {
         }
     }
 
-    if compose.trim().eq_ignore_ascii_case("y") && !Path::new("compose.yaml").exists() {
-        fs::write("compose.yaml", include_str!("assets/compose.yaml"))?;
+    if compose.trim().eq_ignore_ascii_case("y") && !Path::new("docker-compose.yml").exists() {
+        fs::write("docker-compose.yml", include_str!("assets/docker-compose.yml"))?;
     }
 
     Command::new("git").args(["init", "-b", "main"]).status()?;
