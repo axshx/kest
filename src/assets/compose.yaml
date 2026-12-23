@@ -1,0 +1,8 @@
+services:
+  site:
+    image: caddy:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./build:/usr/share/caddy:ro
+    restart: unless-stopped

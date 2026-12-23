@@ -16,7 +16,7 @@ pub fn generate() -> std::io::Result<()> {
         }
     }
     css += "}\n\n";
-    css += include_str!("style.css");
+    css += include_str!("assets/style.css");
 
     let mut links = String::new();
     for link in load_links()? {
@@ -47,13 +47,13 @@ pub fn generate() -> std::io::Result<()> {
     }
 
     let html = format!(
-        include_str!("index.html"),
+        include_str!("assets/index.html"),
         title = escape(&cfg.title), about = escape(&cfg.about), menu = menu, links = links, posts = posts, notes = content
     );
 
     fs::create_dir_all("build/")?;
     fs::write("build/style.css", css)?;
-    fs::write("build/script.js", include_str!("script.js"))?;
+    fs::write("build/script.js", include_str!("assets/script.js"))?;
     fs::write("build/index.html", html)?;
 
     println!("generated build/index.html");

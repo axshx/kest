@@ -1,5 +1,5 @@
 [package]
-name = "kestrel"
+name = "kest"
 version = "0.1.0"
 edition = "2024"
 description = "A tiny static site generator for your links, posts and notes"

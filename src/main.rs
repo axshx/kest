@@ -14,6 +14,7 @@ mod init;
 mod links;
 mod notes;
 mod posts;
+mod publish;
 
 use clap::Parser;
 use commands::{AddArgs, Args, Command, EditArgs, ListArgs, RmArgs};
@@ -22,22 +23,24 @@ use init::init;
 use links::{add_link, list_links, remove_link};
 use notes::{edit_note, list_notes, remove_note};
 use posts::{add_post, list_posts, remove_post};
+use publish::publish;
 
 fn main() {
     let args = Args::parse();
     
     match args.command {
-        Command::Init => init().expect("Failed to initialise Kestrel project"),
+        Command::Init => init().expect("Failed to initialise Kest project"),
         Command::Add(args) => run_add(args),
         Command::List(args) => run_list(args),
         Command::Rm(args) => run_rm(args),
         Command::Edit(args) => run_edit(args),
         Command::Generate => generate().expect("Failed to generate site"),
+        Command::Publish => publish().expect("Failed to publish site"),
     }
 }
 
 fn run_add(args: AddArgs) {
-    // maybe add a check to see if Kestrel has been initialised
+    // maybe add a check to see if Kest has been initialised
     // erroring out if not with a msg to run init first
     // can check dirs, config file, etc
     if let Some(text) = args.post {

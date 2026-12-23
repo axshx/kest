@@ -2,6 +2,7 @@ use include_dir::{Dir, include_dir};
 use std::io::{self, Write};
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 static THEMES: Dir = include_dir!("$CARGO_MANIFEST_DIR/themes");
 
@@ -9,7 +10,8 @@ static THEMES: Dir = include_dir!("$CARGO_MANIFEST_DIR/themes");
 pub struct Config {
     pub title: String,
     pub about: String,
-    pub theme: String
+    pub theme: String,
+    pub publish: Option<String>,
 }
 
 pub fn init() -> std::io::Result<()> {
@@ -29,7 +31,18 @@ pub fn init() -> std::io::Result<()> {
     let mut theme = String::new();
     io::stdin().read_line(&mut theme).expect("Failed to read line");
 
-    let cfg = Config { title: title.trim().to_string(), about: about.trim().to_string(), theme: theme.trim().to_string() };
+    println!("Add a compose.yaml to serve the site with docker? [y/N]");
+    io::stdout().flush().unwrap();
+    let mut compose = String::new();
+    io::stdin().read_line(&mut compose).expect("Failed to read line");
+
+    let cfg = Config {
+        title: title.trim().to_string(),
+        about: about.trim().to_string(),
+        theme: theme.trim().to_string(),
+        // ; so a retry with nothing to commit still pushes
+        publish: Some("git add -A; git commit -m 'new post'; git push".to_string()),
+    };
     let text = serde_json::to_string_pretty(&cfg).expect("gg");
     fs::create_dir_all("content/")?;
     std::fs::write("config.json", text)?;
@@ -42,6 +55,12 @@ pub fn init() -> std::io::Result<()> {
             fs::write(path, file.contents())?;
         }
     }
+
+    if compose.trim().eq_ignore_ascii_case("y") && !Path::new("compose.yaml").exists() {
+        fs::write("compose.yaml", include_str!("assets/compose.yaml"))?;
+    }
+
+    Command::new("git").args(["init", "-b", "main"]).status()?;
 
     Ok(())
 }

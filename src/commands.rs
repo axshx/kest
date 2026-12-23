@@ -2,13 +2,14 @@ use clap::{Parser, Subcommand};
 
 const EXAMPLES: &str = "\
 Examples:
-  kestrel init
-  kestrel add -p \"hello\"
-  kestrel add -l \"github\" \"https://github.com/you\"
-  kestrel edit -n about
-  kestrel list -p
-  kestrel rm -p 3
-  kestrel generate";
+  kest init
+  kest add -p \"hello\"
+  kest add -l \"github\" \"https://github.com/you\"
+  kest edit -n about
+  kest list -p
+  kest rm -p 3
+  kest generate
+  kest publish";
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None, after_help = EXAMPLES)]
@@ -19,7 +20,7 @@ pub struct Args {
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
-    /// Initialise new Kestrel site
+    /// Initialise new Kest site
     Init,
 
     /// Add a post or link
@@ -36,6 +37,9 @@ pub enum Command {
 
     /// Generate the site into build/
     Generate,
+
+    /// Generate the site, then run the publish command from config.json
+    Publish,
 }
 
 #[derive(clap::Args, Debug)]
