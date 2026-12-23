@@ -1,0 +1,156 @@
+:root {
+  --muted: color-mix(in srgb, var(--base05) 70%, var(--base00));
+  --card: color-mix(in srgb, var(--base05) 7%, var(--base00));
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 4rem 2rem 6rem;
+  background: var(--base00);
+  color: var(--base05);
+  font: 1rem/1.6 ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+::selection {
+  background: var(--base0D);
+  color: var(--base00);
+}
+
+h1 {
+  font-size: 2.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+header p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+/* the theme's eight accent colours */
+header::after {
+  content: "";
+  display: block;
+  height: 0.375rem;
+  margin: 2rem 0;
+  background: linear-gradient(
+    to right,
+    var(--base08) 12.5%, var(--base09) 0 25%, var(--base0A) 0 37.5%, var(--base0B) 0 50%,
+    var(--base0C) 0 62.5%, var(--base0D) 0 75%, var(--base0E) 0 87.5%, var(--base0F) 0
+  );
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+
+nav,
+section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* links stay on screen while the feed scrolls */
+nav {
+  position: sticky;
+  top: 2rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+nav a,
+article {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.125rem 1.25rem;
+  background: var(--card);
+  border-radius: 0.5rem;
+}
+
+nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+nav span,
+article a {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+nav a:hover,
+nav a:hover span {
+  background: var(--base0D);
+  color: var(--base00);
+}
+
+article p {
+  white-space: pre-wrap;
+}
+
+article a {
+  justify-self: start;
+  text-decoration: none;
+}
+
+article a:hover {
+  color: var(--base05);
+}
+
+article:target {
+  outline: 2px solid var(--base0D);
+}
+
+:focus-visible {
+  outline: 2px solid var(--base0D);
+  outline-offset: 3px;
+}
+
+@media (max-width: 45rem) {
+  body {
+    padding: 2.5rem 1.25rem 4rem;
+  }
+
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  nav {
+    position: static;
+  }
+}
+
+@media (min-width: 45.01rem) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding-bottom: 2rem;
+  }
+
+  main {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  nav,
+  section {
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
