@@ -17,6 +17,9 @@ also edit for:
 --title -t (site title)
 -- post -p id, same for links
 
+custom pages? drop them in pages/ as .md
+rss feed
+
 content/
     posts.json
     links.json
@@ -33,12 +36,16 @@ build/
 mod commands;
 
 use clap::Parser;
-use commands::{AddArgs, Args, Command, ListArgs, RmArgs};
+use commands::{AddArgs, Args, Command, EditArgs, ListArgs, RmArgs};
+use include_dir::{Dir, include_dir};
+use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::fs;
 use std::path::Path;
 
-#[derive(serde::Serialize)]
+static THEMES: Dir = include_dir!("$CARGO_MANIFEST_DIR/themes");
+
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Config {
     title: String,
     about: String,
@@ -63,11 +70,12 @@ fn main() {
     let args = Args::parse();
     
     match args.command {
-        Some(Command::Init) => init().expect("Failed to initialise Kestrel project"),
-        Some(Command::Add(args)) => run_add(args),
-        Some(Command::List(args)) => run_list(args),
-        Some(Command::Rm(args)) => run_rm(args),
-        None => eprintln!("put in a command bruh")
+        Command::Init => init().expect("Failed to initialise Kestrel project"),
+        Command::Add(args) => run_add(args),
+        Command::List(args) => run_list(args),
+        Command::Rm(args) => run_rm(args),
+        Command::Edit(args) => run_edit(args),
+        Command::Build => build().expect("Failed to build site"),
     }
 }
 
@@ -89,6 +97,8 @@ fn run_list(args: ListArgs) {
         list_posts().expect("Failed to list posts");
     } else if args.links {
         list_links().expect("Failed to list links");
+    } else if args.notes {
+        list_notes().expect("Failed to list notes");
     }
 }
 
@@ -97,6 +107,14 @@ fn run_rm(args: RmArgs) {
         remove_post(id).expect("Failed to remove post");
     } else if let Some(id) = args.link {
         remove_link(id).expect("Failed to remove link");
+    } else if let Some(name) = args.note {
+        remove_note(name).expect("Failed to remove note");
+    }
+}
+
+fn run_edit(args: EditArgs) {
+    if let Some(name) = args.note {
+        edit_note(name).expect("Failed to edit note");
     }
 }
 
@@ -121,6 +139,15 @@ fn init() -> std::io::Result<()> {
     let text = serde_json::to_string_pretty(&cfg).expect("gg");
     fs::create_dir_all("content/")?;
     std::fs::write("config.json", text)?;
+
+    fs::create_dir_all("themes/")?;
+    for file in THEMES.files() {
+        let path = Path::new("themes/").join(file.path());
+        // keep themes people have edited
+        if !path.exists() {
+            fs::write(path, file.contents())?;
+        }
+    }
 
     Ok(())
 }
@@ -157,6 +184,7 @@ fn remove_post(id: u32) -> std::io::Result<()> {
     for i in 0..posts.len() {
         if posts[i].id == id {
             posts.remove(i);
+            break;
         }
     }
     save_posts(&posts)
@@ -229,7 +257,113 @@ fn remove_link(id: u32) -> std::io::Result<()> {
     for i in 0..links.len() {
         if links[i].id == id {
             links.remove(i);
+            break;
         }
     }
     save_links(&links)
+}
+
+/*
+ * ######## NOTE HELPERS #########
+ * */
+
+fn edit_note(name: String) -> std::io::Result<()> {
+    let editor = std::env::var("EDITOR").expect("$EDITOR isn't set");
+    fs::create_dir_all("content/notes/")?;
+    std::process::Command::new(editor).arg(format!("content/notes/{name}.md")).status()?;
+
+    Ok(())
+}
+
+fn list_notes() -> std::io::Result<()> {
+    for name in load_notes()?.keys() {
+        println!("{name}");
+    }
+
+    Ok(())
+}
+
+fn remove_note(name: String) -> std::io::Result<()> {
+    fs::remove_file(format!("content/notes/{name}.md"))
+}
+
+fn load_notes() -> std::io::Result<BTreeMap<String, String>> {
+    let mut notes = BTreeMap::new();
+    if !Path::new("content/notes/").exists() {
+        return Ok(notes);
+    }
+
+    for entry in fs::read_dir("content/notes/")? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            let name = path.file_stem().unwrap().to_string_lossy().to_string();
+            notes.insert(name, fs::read_to_string(&path)?);
+        }
+    }
+
+    Ok(notes)
+}
+
+/*
+ * ######## BUILD HELPERS #########
+ * */
+
+fn build() -> std::io::Result<()> {
+    let cfg: Config = serde_json::from_str(&fs::read_to_string("config.json")?)?;
+    let theme: BTreeMap<String, String> = serde_json::from_str(&fs::read_to_string(format!("themes/{}.json", cfg.theme))?)?;
+
+    let mut css = String::from(":root {\n");
+    for (key, value) in theme {
+        if key.starts_with("base") {
+            css += &format!("  --{key}: {value};\n");
+        }
+    }
+    css += "}\n\n";
+    css += include_str!("style.css");
+
+    let mut links = String::new();
+    for link in load_links()? {
+        let url = escape(&link.url);
+        let short = url.trim_start_matches("https://").trim_end_matches('/');
+        links += &format!("<a href=\"{url}\"><b>{}</b><span>{short}</span></a>\n", escape(&link.title));
+    }
+
+    let mut posts = String::new();
+    for post in load_posts()?.iter().rev() {
+        posts += &format!(
+            "<article id=\"post-{0}\"><p>{1}</p><a href=\"#post-{0}\">{2}</a></article>\n",
+            post.id, escape(&post.text), escape(&post.time)
+        );
+    }
+
+    let notes = load_notes()?;
+    let mut menu = String::new();
+    if !notes.is_empty() {
+        menu += "<a href=\"#\">home</a>";
+    }
+    let mut content = String::new();
+    for (name, text) in &notes {
+        menu += &format!("<a href=\"#{0}\">{0}</a>", escape(name));
+        content += &format!("<main class=\"note\" id=\"{}\" hidden>\n", escape(name));
+        pulldown_cmark::html::push_html(&mut content, pulldown_cmark::Parser::new(text));
+        content += "</main>\n";
+    }
+
+    let html = format!(
+        include_str!("index.html"),
+        title = escape(&cfg.title), about = escape(&cfg.about), menu = menu, links = links, posts = posts, notes = content
+    );
+
+    fs::create_dir_all("build/")?;
+    fs::write("build/style.css", css)?;
+    fs::write("build/script.js", include_str!("script.js"))?;
+    fs::write("build/index.html", html)?;
+
+    println!("built to build/index.html");
+    Ok(())
+}
+
+fn escape(text: &str) -> String {
+    // & first, or it re-escapes the others
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }

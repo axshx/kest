@@ -6,13 +6,15 @@
 <title>{title}</title>
 <meta name="description" content="{about}">
 <link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
 </head>
 <body>
 <header>
 <h1>{title}</h1>
 <p>{about}</p>
+<div class="menu">{menu}</div>
 </header>
-<main>
+<main id="home">
 <nav>
 <h2>links</h2>
 {links}</nav>
@@ -20,5 +22,5 @@
 <h2>feed</h2>
 {posts}</section>
 </main>
-</body>
+{notes}</body>
 </html>

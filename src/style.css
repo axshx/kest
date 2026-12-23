@@ -8,6 +8,10 @@
   margin: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   max-width: 72rem;
   margin: 0 auto;
@@ -33,6 +37,30 @@ h1 {
 header p {
   margin-top: 0.5rem;
   color: var(--muted);
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.menu:empty {
+  display: none;
+}
+
+.menu a,
+main.note a {
+  color: inherit;
+  text-decoration: underline 2px var(--base0D);
+  text-underline-offset: 0.3em;
+}
+
+.menu a:hover,
+main.note a:hover {
+  background: var(--base0D);
+  color: var(--base00);
 }
 
 /* the theme's eight accent colours */
@@ -110,6 +138,19 @@ article a:hover {
   color: var(--base05);
 }
 
+article:first-of-type {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+article:first-of-type::after {
+  content: "[latest]";
+  grid-area: 1 / 2;
+  font-size: 0.8125rem;
+  font-weight: bold;
+  /* mixed with the text colour so it's readable on light themes */
+  color: color-mix(in srgb, var(--base0B) 70%, var(--base05));
+}
+
 article:target {
   outline: 2px solid var(--base0D);
 }
@@ -117,6 +158,75 @@ article:target {
 :focus-visible {
   outline: 2px solid var(--base0D);
   outline-offset: 3px;
+}
+
+/* notes: one column, normal page scroll */
+body.reading {
+  display: block;
+  height: auto;
+}
+
+main.note {
+  display: block;
+  max-width: 44rem;
+}
+
+main.note > * + * {
+  margin-top: 1rem;
+}
+
+main.note :is(h1, h2, h3) {
+  margin-top: 2rem;
+  line-height: 1.3;
+}
+
+main.note > :first-child {
+  margin-top: 0;
+}
+
+main.note h1 {
+  font-size: 1.625rem;
+}
+
+main.note h2 {
+  font-size: 1.25rem;
+}
+
+main.note :is(ul, ol) {
+  padding-left: 1.5rem;
+}
+
+main.note code {
+  padding: 0.125em 0.375em;
+  background: var(--card);
+  border-radius: 0.25rem;
+}
+
+main.note pre {
+  padding: 1rem 1.25rem;
+  background: var(--card);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+
+main.note pre code {
+  padding: 0;
+  background: none;
+}
+
+main.note blockquote {
+  padding-left: 1.5rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+main.note hr {
+  border: 0;
+  border-top: 1px solid var(--muted);
+}
+
+main.note img {
+  max-width: 100%;
 }
 
 @media (max-width: 45rem) {

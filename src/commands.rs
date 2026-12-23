@@ -1,10 +1,20 @@
 use clap::{Parser, Subcommand};
 
+const EXAMPLES: &str = "\
+Examples:
+  kestrel init
+  kestrel add -p \"hello\"
+  kestrel add -l \"github\" \"https://github.com/you\"
+  kestrel edit -n about
+  kestrel list -p
+  kestrel rm -p 3
+  kestrel build";
+
 #[derive(Parser, Debug)]
-#[command(version, about, long_about = None)]
+#[command(version, about, long_about = None, after_help = EXAMPLES)]
 pub struct Args {
     #[command(subcommand)]
-    pub command: Option<Command>,
+    pub command: Command,
 }
 
 #[derive(Subcommand, Debug)]
@@ -15,11 +25,17 @@ pub enum Command {
     /// Add a post or link
     Add(AddArgs),
 
-    /// List all posts or links
+    /// List all posts, links or notes
     List(ListArgs),
 
-    /// Remove post or link
+    /// Remove post, link or note
     Rm(RmArgs),
+
+    /// Edit a note in $EDITOR
+    Edit(EditArgs),
+
+    /// Build the site into build/
+    Build,
 }
 
 #[derive(clap::Args, Debug)]
@@ -44,6 +60,10 @@ pub struct ListArgs {
     /// List all links on your page
     #[arg(short, long)]
     pub links: bool,
+
+    /// List all notes
+    #[arg(short, long)]
+    pub notes: bool,
 }
 
 #[derive(clap::Args, Debug)]
@@ -56,4 +76,16 @@ pub struct RmArgs {
     /// Remove link from your feed
     #[arg(short, long, value_name = "ID")]
     pub link: Option<u32>,
+
+    /// Remove a note
+    #[arg(short, long, value_name = "NAME")]
+    pub note: Option<String>,
+}
+
+#[derive(clap::Args, Debug)]
+#[group(required = true, multiple = false)]
+pub struct EditArgs {
+    /// Edit a note, or make it if it doesn't exist
+    #[arg(short, long, value_name = "NAME")]
+    pub note: Option<String>,
 }
