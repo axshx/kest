@@ -38,7 +38,7 @@ pub enum Command {
     /// Generate the site into build/
     Generate,
 
-    /// Generate the site, then run the publish command from config.json
+    /// Generate the site, then run the publish command set in config.json
     Publish,
 }
 
