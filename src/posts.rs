@@ -21,7 +21,7 @@ pub fn add_post(text: String) -> std::io::Result<()> {
 }
 
 pub fn list_posts() -> std::io::Result<()> {
-    let posts = load_posts().expect("Unable to load posts");
+    let posts = load_posts()?;
     for post in posts {
         println!("#{} | {}", post.id, post.time);
         println!("{}", post.text);
@@ -32,7 +32,7 @@ pub fn list_posts() -> std::io::Result<()> {
 }
 
 pub fn remove_post(id: u32) -> std::io::Result<()> {
-    let mut posts = load_posts().expect("Unable to load posts");
+    let mut posts = load_posts()?;
     for i in 0..posts.len() {
         if posts[i].id == id {
             posts.remove(i);

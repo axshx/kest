@@ -1,6 +1,7 @@
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process;
 
 fn site_file() -> PathBuf {
     env::home_dir().expect("No home directory").join(".config/kest/site")
@@ -11,8 +12,15 @@ pub fn enter_site() {
         return;
     }
 
-    let path = fs::read_to_string(site_file()).expect("No site yet, run kest init first");
-    env::set_current_dir(path.trim()).expect("Site folder is missing, fix the path in ~/.config/kest/site");
+    let Ok(path) = fs::read_to_string(site_file()) else {
+        eprintln!("no site yet, run `kest init` first");
+        process::exit(1);
+    };
+
+    if env::set_current_dir(path.trim()).is_err() {
+        eprintln!("site folder is missing, fix the path in ~/.config/kest/site");
+        process::exit(1);
+    }
 }
 
 pub fn save_site() -> std::io::Result<()> {
@@ -22,6 +30,6 @@ pub fn save_site() -> std::io::Result<()> {
         return Ok(());
     }
 
-    fs::create_dir_all(file.parent().unwrap())?;
+    fs::create_dir_all(file.parent().unwrap())?; // path always has a parent
     fs::write(file, env::current_dir()?.display().to_string())
 }

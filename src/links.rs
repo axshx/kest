@@ -20,7 +20,7 @@ pub fn add_link(title: String, url: String) -> std::io::Result<()> {
 }
 
 pub fn list_links() -> std::io::Result<()> {
-    let links = load_links().expect("Unable to load links");
+    let links = load_links()?;
     for link in links {
         println!("#{} | {}", link.id, link.title);
         println!("{}", link.url);
@@ -49,7 +49,7 @@ fn save_links(links: &[Link]) -> std::io::Result<()> {
 }
 
 pub fn remove_link(id: u32) -> std::io::Result<()> {
-    let mut links = load_links().expect("Unable to load links");
+    let mut links = load_links()?;
     for i in 0..links.len() {
         if links[i].id == id {
             links.remove(i);

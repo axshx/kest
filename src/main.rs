@@ -52,7 +52,7 @@ fn run_add(args: AddArgs) {
     if let Some(text) = args.post {
         add_post(text).expect("Failed to create post");
     } else if let Some(link) = args.link {
-        // clap guarantees exactly two values
+        // clap guarantees exactly two values (unwrap ok)
         let [title, url] = link.try_into().unwrap();
         add_link(title, url).expect("Failed to add link");
     }
